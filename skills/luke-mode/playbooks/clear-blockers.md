@@ -2,8 +2,8 @@
 
 Find every open issue and PR whose next move belongs to the user, then ask the
 user about them one at a time and release each with the answer. The user is on
-a phone: each question is a **card** they can answer without opening anything
-else.
+a phone: each question is a terse **card** with options to tap, which they can
+answer without opening anything else.
 
 `$luke-mode clear-blockers` (`/luke-mode clear-blockers` in Cursor Cloud and Claude Code)
 selects this route. `clear-blockers #N` limits it to those items; `clear-blockers issues` or
@@ -52,43 +52,50 @@ Order the queue by what an answer releases: questions on work already in
 flight, then decisions on tickets, then stuck PRs, then reviews; oldest first
 within each. Tell the user the count before the first card.
 
-## 3. Ask, one card per message
+## 3. Ask, one card per question
 
-Send one card, then wait. A card is complete when the user can decide from it
-alone:
+Ask each card through the session's question tool, one card per call, then
+wait for the answer: `AskUserQuestion` in Claude Code, or the harness's
+equivalent tool that shows options the user taps. The user sees only that
+dialog, so the whole card goes inside the call, and the card is **terse**: it
+fits one phone screen without scrolling.
 
 ```text
+Question:
 [2 of 7] PR #57 · Dark theme toggle
-Stuck: autopilot stopped before a step it may not take alone.
+Autopilot stopped before dropping `theme_legacy` from `user_settings`.
+All 212 values are copied to `theme`; checks pass.
+Drop the column?
 
-Autopilot built the toggle and all checks pass. The last step drops the
-`theme_legacy` column from `user_settings`. 212 rows still hold a value there;
-the new `theme` column has a copy for all of them (checked today).
-
-1. Drop the column (recommended): nothing reads it after this PR.
-2. Keep the column and ship without the drop: safe, leaves dead data.
-3. Skip for now.
-
-Reply with a number or your own answer.
+Options:
+- Drop it (Recommended): nothing reads it after this PR.
+- Keep it: ships now, leaves dead data.
+- Skip
 ```
 
-- **Header**: position in the queue, the reference, and the title. Every other
-  issue or PR the card mentions carries its title too.
-- **Stuck**: one sentence on why it waits for the user.
-- **Context**: the facts themselves, in plain words. Quote the exact question
-  when someone asked one. Give numbers, names, and the relevant line of an
-  error in place of "see the comment" or a link. For a review card: what the PR
-  changes for a user of the product, the checks and local verification that
-  ran, each line of `## Decisions taken`, what the evidence shows, the diff
-  size, and the riskiest part of the diff.
-- **Options**: numbered, each with its consequence, the recommended one first
-  and marked. End with a skip option.
-- **Shape**: short lines of plain text that fit a phone screen; a list in place
-  of a table; at most a few lines of code.
+- **Question text**, at most five short lines:
+  - the header: position in the queue, the reference, and the title;
+  - one sentence on why the item waits for the user;
+  - one or two sentences with only the facts that change the choice, as
+    numbers and names in place of a link. A review card gives what the PR
+    changes for a user of the product, the check result, and the riskiest part
+    of the diff;
+  - the decision as a question, quoting the asker's own question when it is
+    that short.
+- **Options**: the action as a label of a few words, the consequence as a
+  description of one short line; the recommended one first and marked, skip
+  last. Keep the recommended one and the strongest alternatives within the
+  tool's limit. The tool's own free-text entry takes any other answer.
+- **Research stays out of the card.** Everything else found in step 2 waits
+  for the user to ask; answer `more` or a question with the detail asked for,
+  then ask the same card again.
 
-Accept a number or free text. When the answer leaves the item still undecided,
-ask the follow-up on the same item before moving on. `skip` leaves the item
-untouched; `stop` ends the queue and goes to the report.
+A session with no question tool sends the same card as one plain-text message
+with numbered options, ending `Reply with a number or your own answer.`
+
+When the answer leaves the item still undecided, ask the follow-up on the same
+item before moving on. `skip` leaves the item untouched; `stop` ends the queue
+and goes to the report.
 
 ## 4. Release the item
 
@@ -111,7 +118,7 @@ change, and hand it off again under autopilot's rules. This route never
 enables auto-merge and merges nothing the user did not name.
 
 Done when every card has an answer applied or a skip, and the queued work has
-finished or stopped. Report in the same phone shape: what each answer
+finished or stopped. Report tersely, as a short list: what each answer
 released, the queued work and its outcome, the skipped items, the items
 waiting for triage, and a count of what waits on someone else, by reason. With
 nothing blocked on the user, the report is the whole reply.
