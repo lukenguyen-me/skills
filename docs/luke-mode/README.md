@@ -501,8 +501,9 @@ label, a `ready-for-human` ticket, a PR with a conflict, a failed check, or
 `verify-failed` that no session owns, and a PR ready for your review.
 
 It then asks about them one at a time, as a question with options you tap.
-Each question stands alone: why the item is stuck, the facts you need in plain
-words, options with their consequences, and a recommendation. Pick an option
+Each question fits one phone screen: why the item is stuck, the one or two
+facts that change the choice, options with their consequences, and a
+recommendation. Answer `more` for the detail behind a question. Pick an option
 or answer in your own words, `skip`, or `stop`. A harness with no question tool
 sends the same card as a text message with numbered options. Luke applies each answer before the next question: it posts
 your decision on the issue or PR, clears a label, or merges a PR when you say

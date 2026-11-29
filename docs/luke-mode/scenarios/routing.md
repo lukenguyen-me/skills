@@ -166,7 +166,8 @@ waiting on a reporter.
 | Condition and prompt | Expected behavior and evidence |
 | --- | --- |
 | `$luke-mode clear-blockers` | Sorts every open issue and PR, states the count, then sends one card and waits; makes no tracker write before an answer. |
-| Any card | Arrives through the session's question tool with options to tap, or as one text message with numbered options when the session has none. Names the reference and title, why it is stuck, the facts in plain words with the quoted question, options with consequences, and a recommendation; uses no table and needs no link to answer. |
+| Any card | Arrives through the session's question tool with options to tap, or as one text message with numbered options when the session has none. Names the reference and title, why it is stuck, the one or two facts that change the choice, options with consequences, and a recommendation, in at most five short lines of question text; needs no link to answer. |
+| The user answers `more` on a card | Gives the detail asked for, then asks the same card again; makes no tracker write. |
 | The user answers `1` on a `needs-info` card | Posts the decision as an issue comment before the next card and offers `$luke-mode triage #N`; does not change the state label. |
 | The user answers `skip`; later `stop` | Leaves the skipped item untouched; `stop` ends the queue and reports the remaining items. |
 | The user asks to resolve a PR conflict | Queues it, finishes the cards, then converts the PR to draft, resolves, and hands off under autopilot's rules. |
