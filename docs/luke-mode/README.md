@@ -18,7 +18,7 @@ Luke Mode carries these bundle routes:
 | [Autopilot](../../skills/luke-mode/playbooks/autopilot.md) | Carry a change to a draft PR with evidence, without check-ins | `$luke-mode autopilot <request>` |
 | [Triage](../../skills/luke-mode/playbooks/triage.md) | Move issues through Matt's triage states, with codebase evidence | `$luke-mode triage` |
 | [Local verify](../../skills/luke-mode/playbooks/local-verify.md) | Check cloud PRs on this machine's devices, then hand them to review; with `--fix`, correct what fails here | `$luke-mode local-verify [#N] [--fix]` |
-| [Unblock](../../skills/luke-mode/playbooks/unblock.md) | Find the issues and PRs that wait on you, and ask about them one at a time | `$luke-mode unblock [#N]` |
+| [Clear blockers](../../skills/luke-mode/playbooks/clear-blockers.md) | Find the issues and PRs that wait on you, and ask about them one at a time | `$luke-mode clear-blockers [#N]` |
 
 Matt's skills, PStack's `create-verification-skill` and
 `maintain-verification-skill`, and this repository's `explain` skill are external
@@ -486,15 +486,15 @@ head, since your Mac already ran the build, the required checks, and the flows.
 A failure outside that scope, or a PR whose branch lives in a fork, takes the
 ordinary `verify-failed` hand-back with the diagnosis in the comment.
 
-## Unblock what waits on you
+## Clear blockers that wait on you
 
 ```text
-$luke-mode unblock
-$luke-mode unblock #57
-$luke-mode unblock prs
+$luke-mode clear-blockers
+$luke-mode clear-blockers #57
+$luke-mode clear-blockers prs
 ```
 
-Unblock is made for a chat on your phone. It reads every open issue and PR and
+Clear blockers is made for a chat on your phone. It reads every open issue and PR and
 finds the ones no agent can advance without you: a `needs-info` question for
 the maintainer, a hard stop in a draft PR, a stale `in-progress` or `in-review`
 label, a `ready-for-human` ticket, a PR with a conflict, a failed check, or

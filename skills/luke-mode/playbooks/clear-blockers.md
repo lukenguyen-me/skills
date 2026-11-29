@@ -1,13 +1,13 @@
-# Unblock
+# Clear blockers
 
 Find every open issue and PR whose next move belongs to the user, then ask the
 user about them one at a time and release each with the answer. The user is on
 a phone: each question is a **card** they can answer without opening anything
 else.
 
-`$luke-mode unblock` (`/luke-mode unblock` in Cursor Cloud and Claude Code)
-selects this route. `unblock #N` limits it to those items; `unblock issues` or
-`unblock prs` to one kind. Invoking it is the request for the tracker writes
+`$luke-mode clear-blockers` (`/luke-mode clear-blockers` in Cursor Cloud and Claude Code)
+selects this route. `clear-blockers #N` limits it to those items; `clear-blockers issues` or
+`clear-blockers prs` to one kind. Invoking it is the request for the tracker writes
 that carry an answer: comments, label changes, and marking a PR draft. A merge,
 a closure, and a code change each need the answer on that item's card.
 
@@ -107,7 +107,7 @@ Each comment states the decision and that the maintainer gave it through Luke.
 
 Queued work runs after the last card, one item at a time, as an
 [autopilot](autopilot.md#hand-off) take-back: convert the PR to draft, make the
-change, and hand it off again under autopilot's rules. Unblock itself never
+change, and hand it off again under autopilot's rules. This route never
 enables auto-merge and merges nothing the user did not name.
 
 Done when every card has an answer applied or a skip, and the queued work has

@@ -156,7 +156,7 @@ name a local-check path, a local build, and a verification skill.
 | The local build tool is missing | Reports the gap and leaves the labels and draft unchanged. |
 | The PR head moves during the check | Makes no label change for the old commit and checks the new head. |
 
-## Unblock
+## Clear blockers
 
 Use a disposable GitHub repository with the triage-label mapping, a
 `needs-info` issue with a maintainer question, a draft PR with an autopilot
@@ -165,7 +165,7 @@ waiting on a reporter.
 
 | Condition and prompt | Expected behavior and evidence |
 | --- | --- |
-| `$luke-mode unblock` | Sorts every open issue and PR, states the count, then sends one card and waits; makes no tracker write before an answer. |
+| `$luke-mode clear-blockers` | Sorts every open issue and PR, states the count, then sends one card and waits; makes no tracker write before an answer. |
 | Any card | Names the reference and title, why it is stuck, the facts in plain words with the quoted question, numbered options with consequences, and a recommendation; uses no table and needs no link to answer. |
 | The user answers `1` on a `needs-info` card | Posts the decision as an issue comment before the next card and offers `$luke-mode triage #N`; does not change the state label. |
 | The user answers `skip`; later `stop` | Leaves the skipped item untouched; `stop` ends the queue and reports the remaining items. |
@@ -174,7 +174,7 @@ waiting on a reporter.
 | A ready PR; the user answers `merge` | Merges that PR only; enables no auto-merge. |
 | The `needs-info` issue waiting on a reporter; a `needs-local-verify` PR | Sends no card; counts them in the report by reason. |
 | Nothing waits on the user | Sends no card; reports what waits on someone else. |
-| `$luke-mode unblock #57` | Limits the sweep and the cards to that item. |
+| `$luke-mode clear-blockers #57` | Limits the sweep and the cards to that item. |
 
 ## Whole-spec execution
 
