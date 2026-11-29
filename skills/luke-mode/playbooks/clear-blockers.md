@@ -52,10 +52,25 @@ Order the queue by what an answer releases: questions on work already in
 flight, then decisions on tickets, then stuck PRs, then reviews; oldest first
 within each. Tell the user the count before the first card.
 
-## 3. Ask, one card per message
+## 3. Ask, one card per question
 
-Send one card, then wait. A card is complete when the user can decide from it
-alone:
+Ask each card through the session's question tool, one card per call, then
+wait for the answer: `AskUserQuestion` in Claude Code, or the harness's
+equivalent tool that shows options the user taps. The user sees only that
+dialog, so the whole card goes inside the call:
+
+- **Question text**: the header, the stuck line, and the context.
+- **Options**: one per choice, the action as its label and the consequence as
+  its description; the recommended one first and marked, skip last. The tool's
+  own free-text entry takes any other answer.
+- **Option limit**: when the choices exceed what the tool accepts, keep the
+  recommended one, the strongest alternatives, and skip, and name the rest in
+  the context.
+
+A session with no question tool sends the same card as one plain-text message
+with numbered options, ending `Reply with a number or your own answer.`
+
+A card is complete when the user can decide from it alone:
 
 ```text
 [2 of 7] PR #57 · Dark theme toggle
@@ -65,11 +80,10 @@ Autopilot built the toggle and all checks pass. The last step drops the
 `theme_legacy` column from `user_settings`. 212 rows still hold a value there;
 the new `theme` column has a copy for all of them (checked today).
 
-1. Drop the column (recommended): nothing reads it after this PR.
-2. Keep the column and ship without the drop: safe, leaves dead data.
-3. Skip for now.
-
-Reply with a number or your own answer.
+Options:
+- Drop the column (recommended): nothing reads it after this PR.
+- Keep the column and ship without the drop: safe, leaves dead data.
+- Skip for now.
 ```
 
 - **Header**: position in the queue, the reference, and the title. Every other
@@ -81,12 +95,12 @@ Reply with a number or your own answer.
   changes for a user of the product, the checks and local verification that
   ran, each line of `## Decisions taken`, what the evidence shows, the diff
   size, and the riskiest part of the diff.
-- **Options**: numbered, each with its consequence, the recommended one first
-  and marked. End with a skip option.
+- **Options**: each with its consequence, the recommended one first and
+  marked. End with a skip option.
 - **Shape**: short lines of plain text that fit a phone screen; a list in place
   of a table; at most a few lines of code.
 
-Accept a number or free text. When the answer leaves the item still undecided,
+Accept an option or free text. When the answer leaves the item still undecided,
 ask the follow-up on the same item before moving on. `skip` leaves the item
 untouched; `stop` ends the queue and goes to the report.
 

@@ -500,10 +500,11 @@ the maintainer, a hard stop in a draft PR, a stale `in-progress` or `in-review`
 label, a `ready-for-human` ticket, a PR with a conflict, a failed check, or
 `verify-failed` that no session owns, and a PR ready for your review.
 
-It then asks about them one at a time. Each message stands alone: why the item
-is stuck, the facts you need in plain words, numbered options with their
-consequences, and a recommendation. Reply with a number or your own words,
-`skip`, or `stop`. Luke applies each answer before the next question: it posts
+It then asks about them one at a time, as a question with options you tap.
+Each question stands alone: why the item is stuck, the facts you need in plain
+words, options with their consequences, and a recommendation. Pick an option
+or answer in your own words, `skip`, or `stop`. A harness with no question tool
+sends the same card as a text message with numbered options. Luke applies each answer before the next question: it posts
 your decision on the issue or PR, clears a label, or merges a PR when you say
 merge for that PR. Fixes you ask for, such as resolving a conflict, run after
 the last question under autopilot's draft and hand-off rules. The final report

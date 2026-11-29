@@ -37,7 +37,7 @@ named verification-authoring workflows before selecting an engineering playbook:
 | `autopilot <request>`: carry a change to a draft PR with evidence, without check-ins | [Autopilot](playbooks/autopilot.md), wrapping the engineering playbook |
 | `triage`: move issues or external PRs through Matt's triage states | [Triage](playbooks/triage.md), with the installed `triage` as procedure owner |
 | `local-verify [#N] [--fix]`: check cloud PRs on this machine and hand them to review; with `--fix`, correct what fails here and push | [Local verify](playbooks/local-verify.md) |
-| `clear-blockers [#N]`: find the issues and PRs that wait on the user, ask about each in one self-contained message, and apply the answers | [Clear blockers](playbooks/clear-blockers.md) |
+| `clear-blockers [#N]`: find the issues and PRs that wait on the user, ask about each in one self-contained question with options, and apply the answers | [Clear blockers](playbooks/clear-blockers.md) |
 | `create-verification-skill`: generate and prove a project-local app verification skill | `create-verification-skill` from the installed PStack source |
 | `maintain-verification-skill`: audit and repair an existing verification skill and feature map | `maintain-verification-skill` from the installed PStack source |
 
