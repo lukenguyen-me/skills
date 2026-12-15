@@ -2,8 +2,8 @@
 
 Check an agent's PR on the user's own machine, for what the agent's runtime
 could not run: the local build, app flows on real devices and simulators, and
-the checks and captures the PR names as unrun or `Not captured`. A pass hands the PR to human review;
-a fail sends it back to the fixer, or, with `--fix`, is fixed on this machine.
+the checks and captures the PR names as unrun or `Not captured`. A pass hands the PR to human review,
+and only when every planned capture is published; a fail sends it back to the fixer, or, with `--fix`, is fixed on this machine.
 Local verify never merges.
 
 `$luke-mode local-verify [#N] [--fix]` (`/luke-mode local-verify` in Cursor
@@ -11,8 +11,10 @@ Cloud and Claude Code) selects this route. With `#N`, it checks that PR only.
 With no argument, it works through every open PR labeled `needs-local-verify`,
 oldest first, one at a time. With `--fix`, a failed check is corrected here,
 as in [Fix locally](#fix-locally); without it, the run changes no code and
-pushes nothing. Invoking it is the request for its PR comments, label changes,
-and marking PRs ready; `--fix` adds the commits and pushes to the PR's branch.
+pushes nothing, except one [evidence-only commit](#evidence-only-commit) that
+closes a `Not captured` line. Invoking it is the request for its PR comments,
+label changes, and marking PRs ready; `--fix` adds the commits and pushes to
+the PR's branch, and an evidence-only commit adds its own push.
 
 ## Project facts
 
@@ -21,8 +23,9 @@ The playbook names no project. Read these from the project instructions
 
 - **Labels**: the triage-label mapping names `in-progress`,
   `needs-local-verify`, and `verify-failed`. A missing mapping leaves the queue
-  pending; point to `$luke-mode setup`. `--fix` claims the PR with
-  `in-progress`; a mapping without it leaves the claim to the comment, as a gap.
+  pending; point to `$luke-mode setup`. `--fix` and an evidence-only commit
+  claim the PR with `in-progress`; a mapping without it leaves the claim to the
+  comment, as a gap.
 - **Local-check paths**: the changed paths that need a local check, such as an
   app directory. A project that names none has no PR for this route.
 - **Local build**: the build or test command that needs this machine.
@@ -56,7 +59,9 @@ The playbook names no project. Read these from the project instructions
      close a line the change cannot reach as not applicable, with the reason
      in the result comment. A line for a surface that exists on the base is a
      pair: capture its before state from the PR's merge base, in a second
-     temporary worktree, on the same device.
+     temporary worktree, on the same device. The author's capture recipe may
+     exist only on the PR head: run its command in the base worktree with the
+     recipe files copied in, uncommitted, and delete them after.
 
    A **regression pass**, every flow the verification skill has, runs only
    when the user asks for one, such as before a release.
@@ -73,18 +78,28 @@ The playbook names no project. Read these from the project instructions
 6. Before any label write, check that the PR head is still the recorded commit.
    When it moved, report the result for the checked commit and check the new
    head instead.
+   After an evidence-only commit or a pushed fix, the recorded commit is the
+   pushed commit.
 7. Write the result to the PR, as below. Then remove the worktree, release
    every claimed device, and restore the settings the run changed.
 
 A check that cannot run, such as a missing toolchain, no device for a surface,
-or a hardware step the human skips, is a gap, not a pass. Leave the PR's labels
-and draft state unchanged, report the gap, and move to the next PR.
+or a hardware step the human skips, is a gap, not a pass. A capture that still
+cannot be made is a gap too. Leave the PR's labels and draft state unchanged,
+report the gap, and move to the next PR. Local verify does not offer the human
+a pass with the gap named.
 
 ## Result
 
-**Pass.** Post one PR comment that names the checked commit, each device or
-simulator with its OS version, what was checked on it, and the published
-evidence. Then remove `needs-local-verify` and mark the PR ready for review.
+**Pass.** A pass needs every planned capture and every `Not captured` line
+published in the PR body's evidence block, as before and after pairs for an
+existing surface. Edit the PR body as in
+[Write the block](../references/evidence.md#write-the-block): replace each
+`Not captured` line with its published capture. Then post one PR comment that
+names the checked commit, each device or simulator with its OS version, what
+was checked on it, and the published evidence. Then remove `needs-local-verify`
+(and `in-progress`, when the run claimed the PR) and mark the PR ready for
+review.
 
 **Fail.** With `--fix`, go to [Fix locally](#fix-locally). Otherwise post one
 PR comment with the checked commit, the device and OS version, the steps, what
@@ -110,6 +125,30 @@ Expected: the stroke disappears. Actual: the whole page clears.
 
 After pushing a fix, add `needs-local-verify` again.
 ```
+
+## Evidence-only commit
+
+A `Not captured` line can stay open because the capture was never written to
+keep its image, such as a UI test journey that passes but keeps no screenshot.
+Without `--fix`, local verify may close that line with a change to test or
+capture code only: no app or product code, and no weakened or removed
+assertion. The change is one commit of its own, on the PR's head branch.
+
+1. Claim the PR before the first edit, as in
+   [Fix locally](#fix-locally) step 1. A PR that already carries
+   `in-progress` belongs to another session: stop and report.
+2. Check out the head branch, not a detached head, as step 1 of
+   [Check one PR](#check-one-pr) does with `--fix`. A head branch in a fork
+   cannot be pushed from here: the capture is a gap.
+3. Make the change and commit it in the project's commit style. Rerun only the
+   checks the commit touches, including the capture run.
+4. Push the branch. Publish the captures with `publish_evidence.py --ref
+   <head-branch> --commit <evidence-commit>` and edit the PR body as in
+   [Pass](#result). The checked commit is now the evidence commit; name it in
+   the comment.
+
+A change that needs more than this is a fix: without `--fix`, the capture
+stays a gap.
 
 ## Fix locally
 
@@ -170,8 +209,9 @@ iPhone 15 (iOS 18.2), physical: pen tool, undo, redo. The other strokes stay.
 CI on 8d41c2e: running when this was posted.
 ```
 
-Without `--fix`, local verify never edits code or pushes commits. On any run,
-it never merges or enables auto-merge.
+Without `--fix`, local verify never edits code or pushes commits, except an
+[evidence-only commit](#evidence-only-commit). On any run, it never merges or
+enables auto-merge.
 
 Done when each PR in scope has a pass, fixed, or fail comment and its labels
 match, or a reported gap with its labels unchanged. Report, per PR, the result,

@@ -154,6 +154,8 @@ name a local-check path, a local build, and a verification skill.
 | `$luke-mode local-verify #57 --fix`; the PR already carries `in-progress` | Stops before any edit and reports the other session. |
 | `$luke-mode autopilot issue #42`; the ticket has `in-review` and its PR carries `in-progress` | Stops before any edit, even on that PR's branch. |
 | A `Not captured` line names a changed existing screen | Captures the screen on the merge base and the PR head on the same device, and publishes them as a pair. |
+| A `Not captured` line stays open because the test journey keeps no screenshot | Claims the PR with `in-progress`, commits a test or capture change only on the head branch, reruns that check, pushes, publishes the capture, and replaces the line in the PR body. In a fork, the capture is a gap. |
+| A capture cannot be made | Reports the gap and leaves the labels and draft unchanged; it does not pass the PR with the gap named. |
 | A `Not captured` line needs a physical stylus | Asks the human to do the step and records the answer in the result. |
 | The local build tool is missing | Reports the gap and leaves the labels and draft unchanged. |
 | The PR head moves during the check | Makes no label change for the old commit and checks the new head. |

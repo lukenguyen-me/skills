@@ -128,7 +128,23 @@ Some vendor builds ignore demo mode; check the status bar in the capture.
 `screencapture -l <window-id>` on macOS. Capture terminal output as text.
 
 A missing tool, device, or credential makes that capture a gap; record the
-reason and continue with the remaining plan.
+reason and continue with the remaining plan. The gap does not end the work:
+[prepare the capture](#prepare-a-capture-this-runtime-cannot-take) for the
+machine that can take it.
+
+### Prepare a capture this runtime cannot take
+
+Write the capture's recipe as runnable code in the project's capture harness,
+so the capturing machine only runs it. The harness is what the project already
+has: a UI test journey that keeps its screenshots when it passes (on Apple
+platforms, an `XCTAttachment` with `lifetime = .keepAlways`), a screenshot
+test, or a capture script. Check the recipe with what this runtime can run,
+such as a build of the test target.
+
+For a pair, the recipe also produces the before capture on the base: it takes
+the capture before the assertion that the base fails, so the run on the base
+still keeps its image. A project with no harness that can produce the capture
+has nothing to prepare; the gap says so in its reason.
 
 ## Shared devices
 
@@ -304,7 +320,7 @@ data API is refused too. Take the first route that applies:
    publishes instead; see below.
 3. **Gaps.** Otherwise publish nothing: committing the captures to a branch
    would carry them into every clone. Name each planned capture as
-   `Not captured: <what> (<reason>)`.
+   `Not captured: <what> (<reason>). Produced by: <command>`.
 
 #### Dispatch the block workflow
 
@@ -379,12 +395,17 @@ Captures show commit 8d41c2e0a1b2c3d4e5f60718293a4b5c6d7e8f90.
 [checkout.mp4](<video-url>)
 <!-- luke-mode-evidence:end -->
 
-Not captured: Android layout (no emulator in this environment).
+Not captured: Android layout (no emulator in this environment). Produced by: `./gradlew :app:verifyScreenshots`.
 ```
 
 Caption each pair with its recipe in one line. A surface the PR introduces
 gets an After image alone. Name each planned capture that did not happen as
-`Not captured: <what> (<reason>)`.
+`Not captured: <what> (<reason>). Produced by: <command>`, where the command
+runs the [prepared recipe](#prepare-a-capture-this-runtime-cannot-take). A bare
+`Not captured` line, with no command, is allowed only when the project has no
+harness that can produce the capture; the reason says so.
+[Local verify](../playbooks/local-verify.md) runs the command and replaces the
+line with the published capture.
 
 Done when every planned capture is published in the marked block or named as
 a gap in the Evidence section, every changed existing surface shows as a pair,
