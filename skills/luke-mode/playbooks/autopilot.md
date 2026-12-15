@@ -64,8 +64,14 @@ account, bounds the verification, not the work:
   checks, lint, or a build of the shared code.
 - A check or capture this runtime cannot run is **left for local verify**. It
   is unrun, not failed. State each in the PR body with its command and the
-  reason, a capture as `Not captured`, so
+  reason, a capture as `Not captured: <what> (<reason>). Produced by: <command>`, so
   [local verify](local-verify.md) runs it on a machine that can.
+- For each capture left for local verify, write its recipe as runnable code in
+  the project's capture harness, so that machine only runs it; for a pair, the
+  recipe also produces the before capture on the base. See
+  [prepare a capture](../references/evidence.md#prepare-a-capture-this-runtime-cannot-take).
+  A bare `Not captured` is allowed only when the project has no harness that
+  can produce it; the reason says so.
 - A step that needs a human or an account no agent holds, with independent
   work around it, is named at the top of the PR body as the blocked step.
 

@@ -472,10 +472,12 @@ $luke-mode local-verify #57 --fix
 Local verify checks an agent's PR on your machine: the local build, the
 verification skill's affected flows on each device type, and each unrun check
 and `Not captured` line in the PR body. It asks you to do any step that needs your
-hands, such as drawing with a stylus. A pass posts one comment with the devices,
-OS versions, and evidence, then marks the PR ready. A fail posts one comment
+hands, such as drawing with a stylus. A pass needs every planned capture
+published in the PR body, replacing the `Not captured` lines; a capture that
+cannot be made is a gap, and the labels stay. A pass posts one comment with the
+devices, OS versions, and evidence, then marks the PR ready. A fail posts one comment
 with the steps and screenshots, swaps the label for `verify-failed`, and keeps
-the draft. Without `--fix`, it changes no code; it never merges. With no PR
+the draft. Without `--fix`, it changes no code, except one evidence-only commit to test or capture code that closes a `Not captured` line; it never merges. With no PR
 number, it works through every PR labeled `needs-local-verify`, oldest first.
 
 When the fix looks faster on your Mac than a round trip to the cloud, run the
