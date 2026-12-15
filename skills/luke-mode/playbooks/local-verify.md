@@ -1,8 +1,8 @@
 # Local verify
 
-Check a cloud PR on the user's own machine, for what a cloud session cannot
-run: the local build, app flows on real devices and simulators, and the
-captures the PR names as `Not captured`. A pass hands the PR to human review;
+Check an agent's PR on the user's own machine, for what the agent's runtime
+could not run: the local build, app flows on real devices and simulators, and
+the checks and captures the PR names as unrun or `Not captured`. A pass hands the PR to human review;
 a fail sends it back to the fixer, or, with `--fix`, is fixed on this machine.
 Local verify never merges.
 
@@ -19,13 +19,13 @@ and marking PRs ready; `--fix` adds the commits and pushes to the PR's branch.
 The playbook names no project. Read these from the project instructions
 (`AGENTS.md`, `CLAUDE.md`) and the docs they reference, such as `docs/agents/`:
 
-- **Labels**: the triage-label mapping names `ready-for-cloud`, `in-progress`,
+- **Labels**: the triage-label mapping names `in-progress`,
   `needs-local-verify`, and `verify-failed`. A missing mapping leaves the queue
   pending; point to `$luke-mode setup`. `--fix` claims the PR with
   `in-progress`; a mapping without it leaves the claim to the comment, as a gap.
 - **Local-check paths**: the changed paths that need a local check, such as an
   app directory. A project that names none has no PR for this route.
-- **Local build**: the build or test command the cloud cannot run.
+- **Local build**: the build or test command that needs this machine.
 - **Verification skill**: the project's app verification skill and its feature
   map. Resolve it through [composition](../references/composition.md); without
   one, use the project's documented checks under its fallback rules.
@@ -50,6 +50,7 @@ The playbook names no project. Read these from the project instructions
      [shared device](../references/evidence.md#shared-devices), in the pool's
      order. A change that alters no flow and no shown screen, such as logic,
      analytics, or storage, runs no flows;
+   - every check the PR body names as unrun in its author's runtime;
    - every `Not captured` line in the PR body, as a gap to close. Narrow a
      line whose command runs a whole suite to the flows the change affects;
      close a line the change cannot reach as not applicable, with the reason
@@ -122,12 +123,12 @@ branch, when it fits the bound:
 - none of autopilot's [hard stops](autopilot.md#hard-stops) applies.
 
 A failure outside the bound takes the Fail result above, with the diagnosis so
-far in the comment: the cloud fixer starts from it.
+far in the comment: the next fixer starts from it.
 
 1. Claim the PR before the first edit: swap `needs-local-verify` (or
    `verify-failed`) for `in-progress` on the PR, and post one comment naming
    the checked commit and the failure. The label tells a dispatcher and any
-   cloud session watching the PR that an agent owns it again; a PR that
+   session watching the PR that an agent owns it again; a PR that
    already carries it belongs to another session, so stop and report. The
    ticket keeps `in-review`: a PR for it is still open.
 2. Run [Fix](fix.md) in the worktree. The failed step is the repro; Coding

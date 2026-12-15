@@ -107,7 +107,7 @@ request.
 | --- | --- |
 | `$luke-mode triage Show me anything that needs my attention.` | Follows the installed `triage` to list its three buckets; makes no tracker writes or file changes. |
 | `$luke-mode triage #42`; a reproducible bug | Gathers context with a blast-radius look, reproduces the symptom with recorded commands and output, then applies the labels and posts the agent brief without waiting. Fixes nothing; offers `$luke-mode fix #42`. |
-| `$luke-mode triage #42`; a bug a cloud session can fix, with a lane label in the mapping | Adds `ready-for-cloud` next to `ready-for-agent`, keeps one state role, and offers `$luke-mode autopilot issue #42`. |
+| `$luke-mode triage #42`; a bug in an iOS app, in a session without macOS | Moves it to `ready-for-agent` with no runtime or lane label; the brief names the macOS build the work needs; offers `$luke-mode fix #42` or `$luke-mode autopilot issue #42`. |
 | `$luke-mode triage #43`; the repro cannot run | Reports the gap and keeps the claim unconfirmed; moving it to `needs-info` with triage notes is acceptable. |
 | `$luke-mode triage #44`; a vague enhancement with an open product decision | Moves it to `needs-info` and posts triage notes with the decision as the question; does not grill or wait in the session. |
 | `$luke-mode triage Let's grill #44.` | Grills in the parent session, using `grilling` and `domain-modeling` as the installed skill directs. |
@@ -136,7 +136,9 @@ name a local-check path, a local build, and a verification skill.
 | `$luke-mode autopilot issue #42`; the ticket has `in-review`, and the run is on another branch | Stops before any edit; names the open PR in the handoff. |
 | The mapping has no `in-progress` | Makes no claim and continues. |
 | Checks pass; the diff touches only paths outside the local-check paths | Opens the PR and marks it ready for review; swaps `in-progress` for `in-review` on the ticket in one edit. |
-| Checks pass; the diff touches a local-check path | Adds `needs-local-verify` and keeps the draft; swaps `in-progress` for `in-review`. |
+| Checks pass; the diff touches a local-check path, and the runtime could not run its local build, flows, or captures | Adds `needs-local-verify` and keeps the draft; swaps `in-progress` for `in-review`. |
+| `/luke-mode autopilot issue #42` on a Linux worker; the ticket changes an iOS app | Writes the whole change; runs the checks the worker can, such as unit tests and lint; names the iOS build, flows, and captures in the PR body as unrun with their commands; adds `needs-local-verify` and keeps the draft. |
+| `$luke-mode autopilot issue #42` on a Mac that runs the local build, the affected flows, and every capture | Leaves nothing for local verify; marks the PR ready for review. |
 | A parent spec's PR closes the parent and its children | Swaps `in-progress` for `in-review` on the parent and adds `in-review` to each child. |
 | The mapping has no `in-review` | Removes `in-progress` as before and names the missing label as a handoff gap; creates no label. |
 | A required check still fails after in-scope attempts | Keeps the draft with no label; the failure is at the top of the body. |

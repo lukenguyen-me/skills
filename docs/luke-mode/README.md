@@ -17,7 +17,7 @@ Luke Mode carries these bundle routes:
 | [Sync](../../skills/luke-mode/playbooks/sync.md) | Update Luke's dependencies to a newer upstream tag | `$luke-mode sync` |
 | [Autopilot](../../skills/luke-mode/playbooks/autopilot.md) | Carry a change to a draft PR with evidence, without check-ins | `$luke-mode autopilot <request>` |
 | [Triage](../../skills/luke-mode/playbooks/triage.md) | Move issues through Matt's triage states, with codebase evidence | `$luke-mode triage` |
-| [Local verify](../../skills/luke-mode/playbooks/local-verify.md) | Check cloud PRs on this machine's devices, then hand them to review; with `--fix`, correct what fails here | `$luke-mode local-verify [#N] [--fix]` |
+| [Local verify](../../skills/luke-mode/playbooks/local-verify.md) | Check agent PRs on this machine's devices, then hand them to review; with `--fix`, correct what fails here | `$luke-mode local-verify [#N] [--fix]` |
 | [Clear blockers](../../skills/luke-mode/playbooks/clear-blockers.md) | Find the issues and PRs that wait on you, and ask about them one at a time | `$luke-mode clear-blockers [#N]` |
 
 Matt's skills, PStack's `create-verification-skill` and
@@ -126,9 +126,9 @@ first edit, it claims the ticket with `in-progress`. It stops without changes
 when the ticket already has `in-progress` from another session, or `in-review`
 for a PR on another branch, so two sessions never work on one ticket. A
 dispatcher that added `in-progress` itself passes `--claimed`. When its
-checks pass, autopilot marks the PR ready for review, or, when the diff touches
-a path the project marks for local checks, labels it `needs-local-verify` and
-keeps the draft. Once the draft PR is open, it swaps the ticket's `in-progress`
+checks pass, autopilot marks the PR ready for review, or, when its runtime
+could not run a check or capture the change needs, labels it
+`needs-local-verify` and keeps the draft. Once the draft PR is open, it swaps the ticket's `in-progress`
 label for `in-review`, and adds `in-review` to every other ticket the PR closes,
 so a ticket never looks unstarted while its PR waits. A run that stops before a
 PR keeps `in-progress` and comments the reason on the ticket. When autopilot
@@ -138,19 +138,22 @@ hands it off again once the fix passes, so a ready PR never changes under your
 review. Merging stays with you; autopilot never merges or enables
 auto-merge.
 
-### Cloud pipeline
+### Agent pipeline
 
 Triage, autopilot, and local verify form a pipeline from a ticket to a PR you
 review:
 
-1. Triage marks a ticket `ready-for-agent` and, when a cloud agent can do it,
-   `ready-for-cloud`.
+1. Triage marks a ticket `ready-for-agent`. It is the only ready signal, and
+   it names no runtime: any agent, local or cloud, can take the ticket.
 2. A dispatcher you set up outside Luke assigns each such ticket, adds
-   `in-progress`, and starts a cloud session with
+   `in-progress`, and starts a session with
    `/luke-mode autopilot issue #N --claimed`. A run you start by hand claims
    the ticket itself.
-3. Autopilot opens the PR: ready for review, or a draft labeled
-   `needs-local-verify`. The ticket's `in-progress` becomes `in-review`.
+3. Autopilot carries the ticket as far as its runtime reaches. A cloud worker
+   without macOS still writes an iOS change and proves what it can, such as
+   unit tests, then names the build, flows, and captures it could not run.
+   The PR opens ready for review, or as a draft labeled `needs-local-verify`
+   when such work is left. The ticket's `in-progress` becomes `in-review`.
 4. On your Mac, `$luke-mode local-verify` checks each labeled PR on real devices.
    A pass marks it ready; a fail swaps the label for `verify-failed`. With
    `--fix`, a small failure is fixed on your Mac instead and pushed to the PR,
@@ -449,8 +452,7 @@ codebase context. Triage changes no application code. Luke applies labels,
 agent briefs, and `needs-info` notes without waiting; it waits for you only
 before a `wontfix` closure. A product or architecture question that blocks the
 outcome moves the item to `needs-info` with the question in its triage notes,
-and a newer comment than those notes sends it back through triage. The
-`ready-for-cloud` lane label goes only next to `ready-for-agent`. An item that
+and a newer comment than those notes sends it back through triage. An item that
 reaches `ready-for-agent` ends with `$luke-mode fix #42`,
 `$luke-mode implement #42`, or `$luke-mode autopilot issue #42` as the offered
 next step.
@@ -459,7 +461,7 @@ Setup installs `triage` with the other dependencies, so Matt's repository setup
 also writes the triage-label mapping. A question about an issue that does not
 name triage goes to Explore.
 
-## Verify cloud PRs locally
+## Verify agent PRs locally
 
 ```text
 $luke-mode local-verify
@@ -467,9 +469,9 @@ $luke-mode local-verify #57
 $luke-mode local-verify #57 --fix
 ```
 
-Local verify checks a cloud PR on your machine: the local build, the
-verification skill's affected flows on each device type, and each
-`Not captured` line in the PR body. It asks you to do any step that needs your
+Local verify checks an agent's PR on your machine: the local build, the
+verification skill's affected flows on each device type, and each unrun check
+and `Not captured` line in the PR body. It asks you to do any step that needs your
 hands, such as drawing with a stylus. A pass posts one comment with the devices,
 OS versions, and evidence, then marks the PR ready. A fail posts one comment
 with the steps and screenshots, swaps the label for `verify-failed`, and keeps
@@ -479,7 +481,7 @@ number, it works through every PR labeled `needs-local-verify`, oldest first.
 When the fix looks faster on your Mac than a round trip to the cloud, run the
 same command with `--fix`. A failure that corrects this PR's change within its
 own scope is fixed on the PR's branch: the PR goes back to `in-progress` so no
-cloud session starts on it, the Fix playbook runs in the worktree, the whole
+other session starts on it, the Fix playbook runs in the worktree, the whole
 local plan replays on the same devices, and the fix is pushed with its evidence
 and one comment. The PR is then marked ready without waiting for CI on the new
 head, since your Mac already ran the build, the required checks, and the flows.
