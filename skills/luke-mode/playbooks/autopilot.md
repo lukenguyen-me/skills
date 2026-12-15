@@ -25,7 +25,8 @@ routes by its brief, as any request does.
    including the [shared device](../references/evidence.md#shared-devices)
    each mobile capture uses, and capture the before state before the first edit.
 3. Do the playbook's work. Where the playbook would ask the user, decide and
-   continue (see Decisions). Stop only at a hard stop.
+   continue (see Decisions). Where this runtime cannot run a step, go as far
+   as it reaches (see Runtime reach). Stop only at a hard stop.
 4. Finish the playbook: checks, review, and its done criteria. Capture and
    inspect the after state, then publish it with its before state through PR
    evidence, so each changed screen shows as a before and after pair.
@@ -51,6 +52,23 @@ and ticket carry the hand-off labels. Required checks that still fail after
 in-scope attempts go at the top of the body; the draft still opens, because the
 PR is where the user reviews the run. Give the PR link in the handoff.
 
+## Runtime reach
+
+An agent takes any `ready-for-agent` work, in whatever runtime it runs, and
+carries it as far as that runtime reaches. A runtime that lacks what a check
+needs, such as a macOS toolchain for an iOS app, a device, or a signed-in
+account, bounds the verification, not the work:
+
+- Write the whole change. Prove what this runtime can prove with the nearest
+  checks the stack offers, such as unit tests of the changed logic, type
+  checks, lint, or a build of the shared code.
+- A check or capture this runtime cannot run is **left for local verify**. It
+  is unrun, not failed. State each in the PR body with its command and the
+  reason, a capture as `Not captured`, so
+  [local verify](local-verify.md) runs it on a machine that can.
+- A step that needs a human or an account no agent holds, with independent
+  work around it, is named at the top of the PR body as the blocked step.
+
 ## Claim
 
 A run claims its ticket before it works on it, so the tracker shows that the
@@ -64,7 +82,7 @@ Read the ticket's labels and take the first row that applies:
 
 | Ticket labels | Action |
 | --- | --- |
-| `in-review` | A PR for the ticket is open. On that PR's branch, continue it and update that PR. When that PR carries `in-progress`, the user's machine owns it ([fix locally](local-verify.md#fix-locally)): stop. Otherwise, or when no open PR closes the ticket, stop. |
+| `in-review` | A PR for the ticket is open. On that PR's branch, continue it and update that PR. When that PR carries `in-progress`, a local-verify run owns it ([fix locally](local-verify.md#fix-locally)): stop. Otherwise, or when no open PR closes the ticket, stop. |
 | `in-progress`, and the request has `--claimed` | The dispatcher claimed the ticket for this run; continue. |
 | `in-progress`, and the request has no `--claimed` | Another session may own the ticket; stop. |
 | Neither | Add `in-progress`, then continue. |
@@ -84,25 +102,29 @@ turn to review; it does not mean approved. Label names come from the project's
 triage-label mapping, and the local-check paths from the
 [project facts](local-verify.md#project-facts).
 
+Work is left for local verify when this runtime could not run a required
+check, or, for a diff that touches a local-check path, the local build, an
+affected verification-skill flow, or a planned capture
+([Runtime reach](#runtime-reach)). A run on a machine that ran them all
+leaves none.
+
 | State after the run | PR |
 | --- | --- |
-| Required checks pass; the diff touches a local-check path | Add `needs-local-verify`; keep the draft |
-| Required checks pass; no local-check path changed | Mark ready for review |
-| A required check still fails, or a hard stop blocked a step | Keep the draft; add no label |
+| A required check still fails, or a blocked step is named in the body | Keep the draft; add no label |
+| Every check that ran passes; work is left for local verify | Add `needs-local-verify`; keep the draft |
+| Required checks pass; nothing is left for local verify | Mark ready for review |
 
-A project with no local-check paths has none to touch. A label the tracker
-lacks is a gap in the handoff; Luke does not create labels.
+A label the tracker lacks is a gap in the handoff; Luke does not create labels.
 
 The draft state stays true after the first hand-off. When the agent takes back
 a PR that is ready for review (a review comment it acts on, a failed required
 check, or a request to resolve a conflict), convert it to draft before the
 first change. Once the fix is pushed and required checks pass, apply the table
-again, judging the local-check paths by what the fix changes: for a merge of
-the base branch, the files its conflict resolution edits. A fix that touches a
-local-check path keeps the draft and adds `needs-local-verify`. A follow-up
+again, judging what is left for local verify by what the fix changes: for a
+merge of the base branch, the files its conflict resolution edits. A follow-up
 that changes nothing on the branch, such as a question answered in a comment
 or a duplicate event, leaves the draft state and labels as they are. A PR that
-carries `in-progress` belongs to the user's machine
+carries `in-progress` belongs to a local-verify run
 ([fix locally](local-verify.md#fix-locally)): report and stop, as the Claim
 table does. When the draft conversion fails, make the fix anyway and name the
 failure in the handoff.
@@ -113,7 +135,7 @@ the ticket in one edit, and add `in-review` to every other ticket the PR closes,
 such as a parent spec's children. `in-review` says a PR for the ticket is open;
 the PR's draft state and labels say whose turn it is: `needs-local-verify` as
 above, `verify-failed` after a failed local check, `in-progress` on the PR
-while the user's machine corrects it ([fix locally](local-verify.md#fix-locally)).
+while a local-verify run corrects it ([fix locally](local-verify.md#fix-locally)).
 It stays until the merge
 closes the ticket; when the PR is closed without merging, the human removes it.
 A mapping without `in-review` leaves the project on the old hand-off: remove

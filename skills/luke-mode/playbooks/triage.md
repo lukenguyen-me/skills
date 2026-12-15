@@ -3,7 +3,7 @@
 Move issues, and external PRs when the tracker config includes them, through
 Matt's triage states. Matt's installed `triage` owns the procedure: roles,
 transitions, label mapping, the disclaimer, agent briefs, and `.out-of-scope/`.
-Luke adds codebase evidence, delegation, the [lane label](#lane-label), the
+Luke adds codebase evidence, delegation, the
 [stop rules](#apply-the-outcome), and the hand-off to delivery.
 
 `$luke-mode triage <request>` (`/luke-mode triage` in Cursor Cloud and Claude
@@ -28,15 +28,15 @@ A question about an issue that does not name triage routes to Explore; offer
 4. Apply the outcome as below. `.out-of-scope/`, glossary, and ADR edits are
    workspace changes and appear in the report.
 5. For each item that reaches `ready-for-agent`, offer `$luke-mode fix <ref>`
-   for a bug or `$luke-mode implement <ref>` for an enhancement as the next
-   action, or `$luke-mode autopilot issue <ref>` when it also carries the lane
-   label. The brief is that run's input; triage ends before it starts.
+   for a bug, `$luke-mode implement <ref>` for an enhancement, or
+   `$luke-mode autopilot issue <ref>` for either as the next action. The
+   brief is that run's input; triage ends before it starts.
 
 ## Apply the outcome
 
 Invoking triage is the request for its tracker writes. Luke applies the
-outcome without waiting for direction: state and category labels, the lane
-label, agent briefs, and `needs-info` triage notes. It waits for the maintainer
+outcome without waiting for direction: state and category labels, agent
+briefs, and `needs-info` triage notes. It waits for the maintainer
 only before a `wontfix` closure: present the recommendation and the closing
 comment, then close after their direction.
 
@@ -58,16 +58,15 @@ its last triage notes, from anyone. An item whose newest comment is a triage
 comment (it starts with the triage disclaimer) is still waiting; leave it. A
 scheduled or bulk run finds the items to re-triage by this signal.
 
-## Lane label
+## Ready signal
 
-`ready-for-cloud` is a lane label, not a state: it says a cloud agent can do
-the work, and an autopilot dispatcher picks up items that carry it. Add it only
-next to `ready-for-agent`, when the work needs no local hardware, account, or
-manual step that a cloud session lacks; a local check after the PR is fine, as
-[local-verify](local-verify.md) runs it. Remove it when the item leaves
-`ready-for-agent`. Exactly one state role still holds. The project's
-triage-label mapping names the label; a mapping without a lane label means the
-project has no cloud lane, so skip it.
+`ready-for-agent` is the only ready signal, and it names no runtime: any
+agent, local or cloud, picks the item up, and an autopilot dispatcher picks
+up every item that carries it. What an agent's runtime cannot run, such as an
+iOS build on a Linux worker, is that run's hand-over
+([runtime reach](autopilot.md#runtime-reach)), so it does not hold an item
+back from `ready-for-agent`. The brief names the hardware, account, or manual
+step the work needs, when it needs one, so the run plans around it.
 
 Done when each triaged item carries the roles the installed skill requires, and
 every closure followed the maintainer's direction. Report, per item, the role
