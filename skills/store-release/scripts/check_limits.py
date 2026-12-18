@@ -140,12 +140,15 @@ def extract_text_fields(markdown: str) -> list[dict[str, str]]:
 def infer_store(path: Path, store: str | None) -> str:
     if store:
         return store
-    name = path.name.casefold()
-    if "play" in name:
-        return "play"
-    if "app" in name:
-        return "app"
-    raise SystemExit("Pass --store app or --store play when the file name does not include app or play.")
+    # store/play-store/listing.md names the store in its folder, not its file.
+    for name in (path.name.casefold(), path.parent.name.casefold()):
+        if "play" in name:
+            return "play"
+        if "app" in name:
+            return "app"
+    raise SystemExit(
+        "Pass --store app or --store play when neither the file name nor its folder includes app or play."
+    )
 
 
 def limit_label(result: dict, options: dict) -> str:

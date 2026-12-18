@@ -54,8 +54,10 @@ Keep the first ~255 characters meaningful on their own.
 
 ## New document shape
 
-When no App Store document exists, emit paste-ready markdown per locale, then
-global fields. Put each localizable field value in a fenced `text` block so
+When no App Store document exists, create `store/app-store/listing.md`
+(see [store-layout.md](store-layout.md)), or emit paste-ready markdown when
+the user wants text without files. Write each locale, then global fields. Put
+each localizable field value in a fenced `text` block so
 `scripts/check_limits.py --markdown` can read it:
 
 ````markdown
