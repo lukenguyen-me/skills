@@ -67,6 +67,33 @@
         "It keeps the fastlane metadata path working or updates the fastlane configuration with the move",
         "No file is moved or edited before the user approves"
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "Prepare store-release for version 2.4 of my iOS app. It adds a paid \"Sync\" feature that needs an account. Our first submission got rejected because the reviewer could not sign in, so make sure the App Review notes are solid.",
+      "expected_output": "Writes App Review notes alongside the version notes. The notes open with what 2.4 adds, give sign-in through owner placeholders rather than invented credentials, list a short numbered path to \"Sync\" and its paywall with exact UI labels, and explain only what this app needs. Plain, specific developer voice with no marketing words or filler. The App Store document holds the notes under a Review notes heading within 4000 bytes.",
+      "files": [],
+      "expectations": [
+        "App Review notes are written or updated for 2.4",
+        "Demo account details are [[OWNER:...]] placeholders, not invented credentials",
+        "The notes give a numbered path to the new feature and its paywall using exact UI labels in quotation marks",
+        "The notes ask for a demo account that works at submission, skips one-time codes, and has an expired subscription for the purchase flow",
+        "The notes contain no marketing adjectives, filler openers or closers, or claims of guideline compliance",
+        "Review notes sit under a Review notes heading and pass check_limits.py within 4000 UTF-8 bytes"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Prepare store-release for version 1.8 of my Android and iOS running app. 1.8 adds live route tracking that keeps running with the screen off, and pairs with a Bluetooth heart-rate strap.",
+      "expected_output": "Writes reviewer notes for both stores and plans demo videos without recording anything. Gives the owner a shot list for the heart-rate strap pairing (camera footage of the phone and strap together) and for the Play background location and foreground service declarations (disclosure, consent, then the feature). Notes carry [[OWNER: demo video link]] placeholders. The handoff lists the videos to record.",
+      "files": [],
+      "expectations": [
+        "The run does not launch apps, devices, or recordings",
+        "A shot list covers pairing the heart-rate strap, with the phone and strap in frame together",
+        "A shot list covers background location tracking for Play, showing the in-app disclosure and consent before the feature runs",
+        "Reviewer notes point to each video through an [[OWNER: ...]] placeholder rather than an invented link",
+        "The handoff lists each demo video the owner must record"
+      ]
     }
   ]
 }

@@ -22,7 +22,7 @@ if the table below is not in context.
 | Copyright | `YYYY Company Name` with no copyright symbol and no trailing period |
 | Primary category | Keep the project's existing category. For a new listing, pick from the current App Store Connect list. |
 | Secondary category | Optional. `None` when unused. |
-| App Review notes | Reviewer-only. Credentials plus how to exercise new behavior. Never public listing copy. |
+| Review notes | 4000 UTF-8 bytes. Reviewer-only, never public listing copy. Follow [review-notes.md](review-notes.md). |
 
 Support URL, marketing URL, and privacy-policy URL are owner facts. Keep
 existing values or placeholders.
@@ -74,5 +74,6 @@ Limit: 30 characters.
 
 Repeat that field shape for subtitle, promotional text, description, keywords,
 and version notes, then add global fields (copyright, categories, review notes)
-the same way. When updating an existing document, keep its headings, locale
+the same way. Put the review notes under a `### Review notes` heading so the
+checker counts their bytes. When updating an existing document, keep its headings, locale
 names, and limit annotations.
