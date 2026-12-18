@@ -45,7 +45,7 @@ def wrap(draw, text, font, max_width):
     return lines
 
 
-def compose(screenshot, output, font, verb, desc, background, width=1290, height=2796,
+def compose(screenshot, output, font, verb, desc, background, width=1206, height=2622,
             verb_size=None, desc_size=None, safe_width=0.70):
     if width <= 0 or height <= width:
         raise ValueError("Bundled scaffold composer requires a portrait canvas")
@@ -310,8 +310,8 @@ def main():
     compose_parser.add_argument("--verb", required=True)
     compose_parser.add_argument("--desc", required=True)
     compose_parser.add_argument("--background", required=True)
-    compose_parser.add_argument("--width", type=int, default=1290)
-    compose_parser.add_argument("--height", type=int, default=2796)
+    compose_parser.add_argument("--width", type=int, default=1206)
+    compose_parser.add_argument("--height", type=int, default=2622)
     compose_parser.add_argument("--verb-size", type=int)
     compose_parser.add_argument("--desc-size", type=int)
     compose_parser.add_argument("--safe-width", type=float, default=0.70)
