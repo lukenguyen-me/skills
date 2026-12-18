@@ -26,6 +26,7 @@ APP_FIELDS = {
     "description": {"max_characters": 4000, "forbid_app_store_symbols": True},
     "keywords": {"max_bytes": 100, "forbid_app_store_symbols": True},
     "version notes": {"max_characters": 4000, "forbid_app_store_symbols": True},
+    "review notes": {"max_bytes": 4000, "forbid_app_store_symbols": True},
 }
 
 PLAY_FIELDS = {

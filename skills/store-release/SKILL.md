@@ -6,8 +6,9 @@ description: >
   notes / What's New, refresh listing copy when the release makes it
   inaccurate, and sync version configuration when those files exist. Use
   for store-release, release-store, App Store Connect text (name, subtitle,
-  keywords, description, promotional text), Play Console text (title, short
-  description, full description), or when the user names a version to
+  keywords, description, promotional text, App Review notes), Play Console
+  text (title, short description, full description, App access
+  instructions), or when the user names a version to
   prepare for the stores. Also use when the user asks for a good,
   recommended, or canonical folder layout for store listings and assets.
   Do not use for screenshots, git tags, binary upload, TestFlight, or
@@ -158,9 +159,14 @@ build identifier satisfies monotonicity, or this step was skipped.
 - Always write version notes for each enabled store and locale from the
   verified delta.
 - Write timely App Store promotional text for each App Store locale.
-- Update reviewer notes when the verified delta changes how a reviewer
-  exercises the app. Reviewer notes carry the full detail of each new
-  feature that the version notes leave out.
+- Write reviewer notes for each enabled store: App Store "App Review
+  notes" and Play "App access" instructions. Read
+  [references/review-notes.md](references/review-notes.md) first. Write
+  them when none exist. Update them when the verified delta adds a
+  feature, purchase, permission, or sign-in change that a reviewer must
+  reach. Reviewer notes carry the full detail of each new feature that
+  the version notes leave out. When a reviewer cannot run a flow
+  themselves, write a demo video shot list for the owner.
 - If a privacy or review checklist lives with the store documents, update
   current-release version mentions and reviewer steps this delta changes.
   Leave owner-controlled checkboxes and legal claims untouched.
@@ -274,6 +280,8 @@ Add a task from "Today" in one step. Home lists stay fast with hundreds of event
 
 Completion: each enabled store describes the same verified release; each
 App Store locale has timely promotional text, or App Store was not enabled;
+the reviewer notes let a reviewer with a fresh install reach every feature
+and purchase this release adds;
 every UI name matches its locale's label inside that locale's quotation
 marks; owner-supplied facts remain explicit values or placeholders.
 
@@ -307,7 +315,9 @@ reported without expanding the task.
   the version notes or left to the generic line; changed files, marking
   files created in the preferred layout; and validation results.
 - Call out unresolved owner placeholders, user visual review, and
-  release-console gates.
+  release-console gates. Remind the user that demo accounts and codes in
+  the reviewer notes must work on the day of submission. List each demo
+  video the owner must record, with its shot list.
 - State that no tag, commit, upload, or publish was performed.
 
 Completion: the user can distinguish completed local preparation from every

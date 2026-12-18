@@ -24,6 +24,7 @@ description, and full description.
 | Secondary category | Optional. `None` when unused. |
 | Tags | Up to five console tags when the project already uses them or the user asked for listing copy. |
 | Content rating | Suggest a starting point. The owner completes the IARC questionnaire from the submitted artifact. |
+| App access instructions | English. Reviewer-only: how to reach restricted functionality. Follow [review-notes.md](review-notes.md). |
 
 Support email, website, phone, and privacy-policy URL are owner facts. Keep
 existing values or placeholders.
@@ -70,6 +71,6 @@ Limit: 30 characters.
 ````
 
 Repeat that field shape for short description, full description, and version
-notes, then add global fields (categories, tags, content rating, contact) the
-same way. When updating an existing document, keep its headings, locale names,
+notes, then add global fields (categories, tags, content rating, contact, app
+access instructions) the same way. When updating an existing document, keep its headings, locale names,
 and limit annotations.

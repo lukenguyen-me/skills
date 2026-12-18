@@ -52,5 +52,14 @@ class InferStoreTest(unittest.TestCase):
         self.assertIn("version notes", result.stdout)
 
 
+class ReviewNotesTest(unittest.TestCase):
+    def test_review_notes_limit_counts_bytes(self):
+        options = check_limits.APP_FIELDS["review notes"]
+        self.assertEqual(check_limits.analyze_field("a" * 4000, options)["errors"], [])
+        # Each "é" is two UTF-8 bytes: 2001 characters, 4002 bytes.
+        errors = check_limits.analyze_field("é" * 2001, options)["errors"]
+        self.assertIn("exceeds 4000 UTF-8 bytes (4002)", errors)
+
+
 if __name__ == "__main__":
     unittest.main()
