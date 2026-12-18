@@ -8,8 +8,10 @@ description: >
   for store-release, release-store, App Store Connect text (name, subtitle,
   keywords, description, promotional text), Play Console text (title, short
   description, full description), or when the user names a version to
-  prepare for the stores. Do not use for screenshots, git tags, binary
-  upload, TestFlight, or publishing.
+  prepare for the stores. Also use when the user asks for a good,
+  recommended, or canonical folder layout for store listings and assets.
+  Do not use for screenshots, git tags, binary upload, TestFlight, or
+  publishing.
 ---
 
 # Store Release
@@ -22,6 +24,24 @@ Every store claim must map to production source or user-facing resources.
 This workflow may update version configuration and in-repo store documents.
 It prepares local artifacts only. Commit, tag, upload, and publish need a
 separate explicit request.
+
+## Store layout
+
+Store documents follow one rule, in this order:
+
+1. **The repository has store documents.** Use them where they are. Keep
+   their paths, names, and structure. Do not suggest a new layout unless the
+   user asks for one.
+2. **The repository has no store documents.** Create them in the preferred
+   layout: `store/README.md` and `store/<app-store|play-store>/listing.md` for
+   each enabled store.
+3. **The user asks for a good, recommended, canonical, or cleaner layout.**
+   Recommend the preferred layout and plan the migration. Move files only
+   after the user approves.
+
+Read [references/store-layout.md](references/store-layout.md) for cases 2
+and 3. When the request is only about the layout and names no release, skip
+the workflow below and follow that reference.
 
 ## Workflow
 
@@ -48,15 +68,19 @@ Completion: one explicit, normalized target public version is recorded.
   detect from `*.lproj`, `.xcstrings`, `res/values-*/`, `lib/l10n/*.arb`,
   Compose resources, `i18n/`, `locales/`, or `translations/`. Default to the
   app's primary language when localization is unclear.
-- Store documents: `docs/store/`, `fastlane/metadata/`,
-  `fastlane/metadata/android/`, or another listing file the project already
-  treats as canonical.
+- Store documents: first read the project's own index of store content, such
+  as `store/README.md` or the store section of `AGENTS.md`, `CLAUDE.md`, or
+  `README.md`. Otherwise search `store/*/listing.md`, `docs/store/`,
+  `fastlane/metadata/`, `fastlane/metadata/android/`, or another listing
+  file the project already treats as canonical. When none exists, plan new
+  files in the preferred layout (see "Store layout").
 - Version files: Gradle `versionName`/`versionCode`, xcconfig
   `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION`, Info.plist
   `CFBundleShortVersionString`/`CFBundleVersion`, Flutter `pubspec.yaml`
   `version`.
 - Validators: project scripts such as `scripts/validate-store-metadata*`,
-  identity checks, or equivalently named tasks.
+  Makefile or package tasks such as `make store-check`, identity checks, or
+  equivalently named tasks. A store index often names its check command.
 
 Read [references/app-store.md](references/app-store.md) before writing App
 Store copy. Read [references/play-store.md](references/play-store.md) before
@@ -127,8 +151,10 @@ build identifier satisfies monotonicity, or this step was skipped.
 
 ### 6. Prepare store content
 
-- Update in-repo store documents when they exist. Otherwise emit paste-ready
-  markdown in the same field shape as the store reference.
+- Update in-repo store documents when they exist. Otherwise create them in
+  the preferred layout, in the field shape of the store reference. Emit
+  paste-ready markdown instead only when the user asks for text without
+  files, or when there is no repository to write to.
 - Always write version notes for each enabled store and locale from the
   verified delta.
 - Write timely App Store promotional text for each App Store locale.
@@ -278,8 +304,8 @@ reported without expanding the task.
 
 - Report the target and base; versions and builds before and after; stores
   and locales written; the verified delta, marking each change as named in
-  the version notes or left to the generic line; changed files; and
-  validation results.
+  the version notes or left to the generic line; changed files, marking
+  files created in the preferred layout; and validation results.
 - Call out unresolved owner placeholders, user visual review, and
   release-console gates.
 - State that no tag, commit, upload, or publish was performed.

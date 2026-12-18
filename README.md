@@ -169,7 +169,7 @@ Code. See [the skill](skills/mac-dev-storage-cleanup/SKILL.md).
 
 ### store-release
 
-Prepare App Store and Play Store release content for a public version. Inspects the source-verified change since the last release, writes version notes, refreshes listing copy when the release makes it inaccurate, and syncs version configuration when those files exist.
+Prepare App Store and Play Store release content for a public version. Inspects the source-verified change since the last release, writes version notes, refreshes listing copy when the release makes it inaccurate, and syncs version configuration when those files exist. Keeps a repository's existing store layout; creates `store/app-store/listing.md` and `store/play-store/listing.md` when there is none, and recommends that layout when asked for a canonical one.
 
 Replaces `appstore-release-notes`, `appstore-submission-content`, and `playstore-submission-content`.
 
