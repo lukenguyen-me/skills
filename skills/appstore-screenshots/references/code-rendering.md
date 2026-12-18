@@ -58,34 +58,34 @@ for Header and Search Results. Resolve the font and capture paths before renderi
 
 ```json
 {
-  "width": 1290,
-  "height": 2796,
+  "width": 1206,
+  "height": 2622,
   "background": "#2563EB",
   "supersample": 2,
-  "safe_area": [160, 120, 970, 2556],
+  "safe_area": [150, 112, 906, 2397],
   "layers": [
     {
       "type": "text",
       "text": "TRACK",
       "font": "../../../assets/fonts/Brand-Black.ttf",
-      "size": 190,
+      "size": 178,
       "align": "center",
-      "box": [180, 160, 930, 230]
+      "box": [168, 150, 870, 216]
     },
     {
       "type": "text",
       "text": "YOUR PROGRESS",
       "font": "../../../assets/fonts/Brand-Black.ttf",
-      "size": 88,
+      "size": 82,
       "align": "center",
-      "box": [180, 420, 930, 140]
+      "box": [168, 394, 870, 131]
     },
     {
       "type": "device",
       "source": "../raw/progress.png",
-      "box": [155, 750, 980, 2140],
-      "radius": 90,
-      "bezel": 14,
+      "box": [145, 703, 916, 2007],
+      "radius": 84,
+      "bezel": 13,
       "outline": "#777777",
       "border_width": 3,
       "bleed": true,

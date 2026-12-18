@@ -20,11 +20,25 @@ with a soft shadow. Keep secondary decoration sparse and related to the benefit.
 
 ## Dimensions and crop planning
 
-Check [Apple's screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)
-for the requested targets before final export. Record exact dimensions and the
-corresponding display slot. `1290 × 2796` portrait is a useful iPhone starting
-target when compatible with the selected slot, not an exhaustive size rule. Check
-iPad requirements when the app supports it. Use opaque RGB PNG/JPEG.
+Each display slot in App Store Connect accepts only its own listed pixel
+sizes. A file of any other size fails with "File dimensions are invalid",
+even when the aspect ratio looks right. Pick the slot first, then render at
+one of its exact sizes.
+
+Slots as of 2026-12-18, from [Apple's screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications):
+
+| Slot | Portrait sizes | Status |
+| --- | --- | --- |
+| iPhone, Dynamic Island (medium) | `1206 × 2622`, `1179 × 2556` | **Required** for every iPhone app. Default target: `1206 × 2622`. |
+| iPhone, Dynamic Island (large) | `1320 × 2868`, `1290 × 2796`, `1260 × 2736` | Optional. A `1290 × 2796` set fits here, not in the required slot. |
+| iPhone Duo, outer and inner | `1398 × 2034`, `2007 × 2853` | Optional now. Apple lists it as required from April 2027 for apps built with the iOS 27.1 SDK or later. |
+| iPad 13" | `2064 × 2752`, `2048 × 2732` | **Required** when the app runs on iPad. |
+
+Landscape sizes swap width and height. Apple changes this table with new
+devices. Before final export, open the page, compare it with this table, and
+record the slot, exact size, and check date in state. When they differ,
+Apple's page wins. Every iPhone delivery includes the required slot; add
+other slots only when the user asks for them. Use opaque RGB PNG/JPEG.
 
 For local code rendering, use the exact target canvas and safe area directly.
 For image-provider enhancement, choose settings from the selected model's
@@ -32,7 +46,7 @@ supported sizes. When its output ratio differs from the store target, plan the
 final top-centred crop. If
 the source is wider, the retained width fraction is
 `(target_width / target_height) / (source_width / source_height)`; if narrower,
-height is removed from the bottom. For 9:16 → 1290:2796, about 82% of the width
+height is removed from the bottom. For 9:16 → 1206:2622, about 82% of the width
 survives. The common 70% text safe width fits, but verify the actual device and
 breakout contents too. A square source needs a substantially narrower safe area.
 Prefer an output ratio close to the target over aggressive cropping.
@@ -60,7 +74,7 @@ python3 "$SKILL_DIR/scripts/layout.py" compose \
   --screenshot screenshots/aso/raw/progress.png \
   --font /absolute/path/to/HeavyFont.ttf \
   --verb TRACK --desc 'YOUR PROGRESS' --background '#2563EB' \
-  --width 1290 --height 2796 --safe-width 0.70 \
+  --width 1206 --height 2622 --safe-width 0.70 \
   --output screenshots/aso/01-track/scaffold.png
 ```
 
@@ -128,7 +142,7 @@ reports source dimensions/crop bounds. It never stretches the whole source:
 ```sh
 python3 "$SKILL_DIR/scripts/layout.py" export \
   --source screenshots/aso/01-track/v1.png \
-  --width 1290 --height 2796 --background '#2563EB' \
+  --width 1206 --height 2622 --background '#2563EB' \
   --output screenshots/aso/01-track/v1-export.png
 ```
 
