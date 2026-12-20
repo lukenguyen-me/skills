@@ -1,0 +1,19 @@
+{
+  "store": "r2",
+  "r2": {
+    "bucket": "pr-evidence",
+    "publicUrl": "https://evidence.example.com",
+    "keyPrefix": "<owner>/<repo>",
+    "uploadHost": "<account id>.r2.cloudflarestorage.com",
+    "accountIdVar": "R2_ACCOUNT_ID",
+    "accessKeyIdVar": "R2_ACCESS_KEY_ID",
+    "secretAccessKeyVar": "R2_SECRET_ACCESS_KEY"
+  },
+  "rules": {
+    "visual": ["<paths whose change shows on screen, e.g. web/src/client/*.tsx>"],
+    "tests": ["*/test/*", "*/tests/*", "test/*", "tests/*", "*.test.*", "*.spec.*", "*_test.*", "*Tests/*"],
+    "exempt": ["*.md", "docs/*"],
+    "fixTitle": "^fix(\\([^)]*\\))?!?:",
+    "fixLabels": ["bug"]
+  }
+}

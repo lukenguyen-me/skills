@@ -196,6 +196,24 @@ Usage:
 claude /skill:pr-summary
 ```
 
+### pr-evidence
+
+Set up a project so every pull request must show its change working before it
+is ready for review: screenshots for visual changes, real responses for APIs,
+and a reproducing test for bug fixes. A required `evidence` check enforces it
+from the default branch, so an agent can't forget it or loosen it from its own
+PR. The policy is the same in every project; setup works out what counts as a
+visual change and builds a capture command in the project's own stack.
+Screenshots go to a Cloudflare R2 bucket, and a workflow writes them into the
+PR. The scripts it installs are standard-library Python.
+
+```sh
+npx skills add lukenguyen-me/skills --skill pr-evidence
+```
+
+Invoke `$pr-evidence` in Codex or `/pr-evidence` in Claude Code from the project
+to set up. See [the skill](skills/pr-evidence/SKILL.md).
+
 ### write-to-human
 
 Write every message to a human in Simplified Technical English (ASD-STE100). Lead with business impact and how the operation changes. Use a concrete example when a concept is complex. Applies to the whole conversation, not only reports or code.

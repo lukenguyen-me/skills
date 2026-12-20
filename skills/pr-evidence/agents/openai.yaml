@@ -1,0 +1,5 @@
+interface:
+  display_name: "PR Evidence"
+  short_description: "Require real evidence on every PR, enforced by a GitHub check"
+policy:
+  allow_implicit_invocation: false

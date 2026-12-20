@@ -1,0 +1,31 @@
+name: PR evidence
+
+# Installed by the pr-evidence skill. Fails a ready-for-review PR whose
+# description has no real evidence; rules are in .github/evidence/config.json.
+# pull_request_target runs this workflow and its script from the base branch,
+# so a PR cannot loosen the check that judges it. It never checks out PR code.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize, ready_for_review, converted_to_draft, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-evidence-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  evidence:
+    name: evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/evidence
+          persist-credentials: false
+      - run: python3 .github/evidence/check_evidence.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
