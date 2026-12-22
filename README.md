@@ -198,21 +198,32 @@ claude /skill:pr-summary
 
 ### pr-evidence
 
-Set up a project so every pull request must show its change working before it
-is ready for review: screenshots for visual changes, real responses for APIs,
-and a reproducing test for bug fixes. A required `evidence` check enforces it
-from the default branch, so an agent can't forget it or loosen it from its own
-PR. The policy is the same in every project; setup works out what counts as a
-visual change and builds a capture command in the project's own stack.
-Screenshots go to a Cloudflare R2 bucket, and a workflow writes them into the
-PR. The scripts it installs are standard-library Python.
+Show that a pull request's change works, from a real run: screenshots for visual
+changes, real responses for APIs, and a reproducing test for bug fixes. Your
+prompt decides what the skill does:
+
+| You type | It does |
+| --- | --- |
+| `/pr-evidence` | Asks what you want to do. There is no default action |
+| `/pr-evidence set up` | Sets up the project so a required `evidence` check blocks any PR without evidence |
+| `/pr-evidence add evidence to this PR`, or any other request | What you asked, and nothing more |
+
+Install it globally to use it in a repository you don't want to change, such as
+your company's. There it commits nothing and uploads nothing: it follows the
+repository's own PR template and gives you the screenshots to drag into the PR.
+Nothing blocks a PR without evidence in a project that was not set up.
+
+Setup works out what counts as a visual change and builds a capture command in
+the project's own stack. The check runs from the default branch, so an agent
+can't loosen it from its own PR. Screenshots go to a Cloudflare R2 bucket, and a
+workflow writes them into the PR. The scripts it installs are standard-library
+Python.
 
 ```sh
-npx skills add lukenguyen-me/skills --skill pr-evidence
+npx skills add lukenguyen-me/skills --skill pr-evidence --global
 ```
 
-Invoke `$pr-evidence` in Codex or `/pr-evidence` in Claude Code from the project
-to set up. See [the skill](skills/pr-evidence/SKILL.md).
+Use `$pr-evidence` in Codex. See [the skill](skills/pr-evidence/SKILL.md).
 
 ### write-to-human
 

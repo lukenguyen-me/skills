@@ -373,11 +373,26 @@ class TemplateTests(unittest.TestCase):
         self.assertTrue(set(publish_mod.R2_DEFAULTS) <= set(config['r2']))
 
     def test_skill_links_resolve(self):
+        for doc in (SKILL / 'SKILL.md', *sorted((SKILL / 'references').glob('*.md'))):
+            for link, anchor in re.findall(r'\]\(([^)#]*)(?:#([^)]*))?\)', doc.read_text()):
+                if link.startswith('http'):
+                    continue
+                target = doc.parent / link if link else doc
+                self.assertTrue(target.exists(), f'{doc.name}: {link}')
+                if anchor:
+                    headings = re.findall(r'^#+ (.+)$', target.read_text(), re.M)
+                    self.assertIn(anchor, [h.lower().replace(' ', '-') for h in headings], doc.name)
+
+    def test_the_prompt_decides_and_setup_is_one_branch(self):
         text = (SKILL / 'SKILL.md').read_text()
-        for link in re.findall(r'\]\(([^)#]+)(?:#[^)]*)?\)', text):
-            if not link.startswith('http'):
-                self.assertTrue((SKILL / link).exists(), link)
         self.assertRegex(text, r'^---\nname: pr-evidence\n')
+        self.assertIn('disable-model-invocation: true', text)
+        self.assertIn('references/setup.md', text)
+        self.assertNotIn('templates/', text)
+        setup = (SKILL / 'references/setup.md').read_text()
+        for template in TEMPLATES.rglob('*'):
+            if template.is_file() and '__pycache__' not in template.parts:
+                self.assertIn(template.name, setup)
 
 
 if __name__ == '__main__':

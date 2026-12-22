@@ -1,24 +1,27 @@
 # Capture
 
-How a project gets its evidence, by surface. Setup builds one **capture command** per surface with a screen, in the project's own stack, so every agent captures the same way instead of improvising sign-in and timing. Agents then use it on every PR.
+How to get evidence, by surface.
+
+- **During setup**, build one **capture command** per surface with a screen, in the project's own stack, so every agent captures the same way instead of improvising sign-in and timing. Agents then use it on every PR.
+- **For one PR in a project that was not set up**, take the same five steps yourself, reusing what the project already has (an e2e suite, a dev script). Scripts, tools and captures go in a temporary folder outside the repository.
 
 ## The capture command
 
-Whatever the stack, the command does the same five things:
+Whatever the stack, the same five steps:
 
 1. **Start** what the surface needs, unless it already answers: the dev server, a local database with its migrations, an emulator. Wait on a real readiness signal (a health endpoint, the page returning 200), not a fixed sleep.
 2. **Sign in** with development credentials from the project's local config (an example env file it copies when missing), never real accounts.
 3. **Load demo data** when asked (a `--seed` flag), so screens show content instead of an empty state. Use fixtures or the project's seed; real user data stays out of evidence.
-4. **Capture** each requested screen to a gitignored folder, at 2x scale, named `<surface>-<before|after>[-<variant>].png` with letters, digits, `.`, `_` and `-` only. Variants are `dark`, `mobile`, or a state name.
+4. **Capture** each requested screen to a gitignored folder (or the temporary one), at 2x scale, named `<surface>-<before|after>[-<variant>].png` with letters, digits, `.`, `_` and `-` only. Variants are `dark`, `mobile`, or a state name.
 5. **Stop** only what it started.
 
-Also expose the started, signed-in session as a function (the project's equivalent of `withApp(opts, async ({ page, shot }) => ...)`) for states that need clicks or typing; the one-line command covers plain pages.
+A capture command also exposes the started, signed-in session as a function (the project's equivalent of `withApp(opts, async ({ page, shot }) => ...)`) for states that need clicks or typing; the one-line command covers plain pages.
 
-Then run it from a clean start and open the image before relying on it.
+Run it from a clean start and open the image before relying on it.
 
 ## By surface
 
-**Web UI.** Playwright, as a dev dependency in the project's language. Sign in through the app's login endpoint with the browser context's request client, so the cookie lands in the context; fall back to filling the form. Viewports 1280x800 and 390x844 (`--mobile`), `colorScheme` for `--dark`, `waitUntil: networkidle` before the screenshot. In a Claude cloud session Chromium is preinstalled: pin `playwright` to the version already installed there (`node -e "console.log(require('playwright/package.json').version)"`), and fall back to `executablePath: '/opt/pw-browsers/chromium'` when the default launch fails. Elsewhere, `npx playwright install chromium` once. An existing e2e suite can take screenshots instead; reuse its fixtures and sign-in.
+**Web UI.** Playwright, in the project's language: a dev dependency during setup, otherwise the project's own copy or one installed in the temporary folder. Sign in through the app's login endpoint with the browser context's request client, so the cookie lands in the context; fall back to filling the form. Viewports 1280x800 and 390x844 (`--mobile`), `colorScheme` for `--dark`, `waitUntil: networkidle` before the screenshot. In a Claude cloud session Chromium is preinstalled: pin `playwright` to the version already installed there (`node -e "console.log(require('playwright/package.json').version)"`), and fall back to `executablePath: '/opt/pw-browsers/chromium'` when the default launch fails. Elsewhere, `npx playwright install chromium` once. An existing e2e suite can take screenshots instead; reuse its fixtures and sign-in.
 
 **iOS or macOS app.** Needs a Mac with Xcode, so it runs on a local machine, not a cloud session. Boot a simulator, install the build, launch with a deep link or launch argument to the state, override the status bar, then screenshot:
 ```bash
@@ -40,7 +43,7 @@ Dark: `xcrun simctl ui booted appearance dark`. Recording: `xcrun simctl io boot
 
 ## Before and after
 
-A change to something that already exists is shown as a pair from the same steps. The before state exists only until the first edit: capture it from the base first. When edits already exist, build the base in a temporary worktree (`git worktree add <tmp> <base-sha>`), run it on a free port, capture, and remove the worktree.
+A change to something that already exists is shown as a pair from the same steps. The before state exists only until the first edit: capture it from the base first. When edits already exist, build the base in a temporary worktree (`git worktree add <tmp> <base-sha>`), run it on a free port, capture, and remove the worktree. In a project that was not set up, export the base into the temporary folder instead (`git archive <base-sha> | tar -x -C <tmp>`), which leaves the repository's own state alone.
 
 ## Bug fixes
 
