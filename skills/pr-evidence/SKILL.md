@@ -1,98 +1,78 @@
 ---
 name: pr-evidence
-description: Set up a project so every pull request must carry real evidence (screenshots, real responses, a reproducing test) before it is ready for review, enforced by a required GitHub check.
+description: Prove that a pull or merge request works with real evidence that fits the type of change (never staged or made up, and no mocks for a functional change), for one PR or MR, or set up a project so every PR must carry it. Invoked alone, it asks what you want.
 disable-model-invocation: true
 ---
 
 # PR evidence
 
-Sets up the **evidence policy** in the current project: every PR shows its change working, from a real run, before it is ready for review, and a required check refuses it otherwise. The policy and its verification are the same in every project; what counts as a visual change, and how to capture one, comes from the project.
+**Evidence** is what the changed code itself showed when it ran. This skill gets the right evidence for the change: **real**, and of the kind that proves this type of change. "PR" covers a GitLab merge request (MR) too.
 
-## The policy
+## Start from the prompt
 
-These hold in every project this skill sets up. Change them only when the user asks.
+There is no default action; the prompt decides.
 
-- **A gate, not an instruction.** A required status check named `evidence` judges the PR description. An agent can lose an instruction as its context grows; it cannot merge past a red check, and the failure tells it what is missing.
-- **The gate runs from the base branch.** `pull_request_target` runs the workflow and its script as they are on the default branch and never checks out PR code, so a PR cannot loosen the rule that judges it. It reads the live PR, so a re-run sees the current description.
-- **Readiness.** A draft is skipped; the check applies once the PR is ready for review. Agents open drafts, add evidence, then mark them ready.
-- **What counts**, in a `## Evidence` section. Template hints (HTML comments) and prose alone never count.
+- **Only the skill's name, with no request:** ask the user what they want to do, and wait for the answer before you read or change the project. Offer choices that fit where they are, such as collecting evidence for the current branch's PR, reviewing the evidence on a PR, or setting up the project. Ask even when the conversation suggests the answer, and let it shape the choices.
+- **Set up PR evidence** (or update, repair or replace an earlier setup): follow [setup](references/setup.md). It adds a required check, scripts, workflows and agent instructions to the project.
+- **Any other request:** do what it asks and stop there, using the sections below. Collecting evidence is not a request to open or edit a PR; do that when the prompt says so.
 
-  | Change | Required |
-  | --- | --- |
-  | Any change | A screenshot or recording, or a fenced code block of real output |
-  | Visual: a file under `rules.visual` | At least one screenshot or recording |
-  | Bug fix: `fix:` title or `bug` label | A changed test file, and its output in a code block (failing before the fix, passing after) |
-  | Only `rules.exempt` files (docs) | Nothing: skipped |
+Setup commits files and changes how a team merges. When a prompt could mean either setup or one PR's evidence, ask which.
 
-- **The author collects the evidence** in its own development environment, where the app, devices and credentials are. CI captures nothing.
-- **Screenshots live in the project's R2 store**, at unguessable URLs keyed by branch and commit, published only from a clean commit so each one shows a commit the reviewer can find. The "Evidence block" workflow writes them into the PR, embedding only URLs from that store: a Claude cloud session's GitHub access turns image lines in a PR body into broken text.
+## Real
 
-## What gets installed
+Each piece of evidence passes all four tests:
 
-| Path in the project | From |
+1. **The change ran.** The code is the PR's commit (the base commit for a "before"), not a copy of its logic, another branch, or a server that was already running something else.
+2. **The app did the work.** For a functional change, the run goes in where a user or caller does (the page, the endpoint, the command) and through the app's own services in a development environment. Test records you create through the app, its seed or its database are inputs, and fine; a state that only the changed code should produce is reached by running it. Everything the app returns or shows from them is its own. A provider's sandbox or test mode is real; name it.
+3. **It is copied, not written.** Output is pasted from the run together with its command, which works as pasted, with cuts marked `[...]`. Screenshots are as captured, apart from a visible box over something private.
+4. **It would look different if the change were broken.**
+
+**Mock data** depends on what the PR claims:
+
+- **The change is only visual** (layout, style, wording): mock data is fine, because the claim is how it looks. The screen is still the changed UI, rendered by running it. Say in the evidence that its data is mocked; missing live data is not a gap here.
+- **The change is functional** (what the app returns, stores, sends, calculates or does): mocks are not accepted. That covers a mocked or stubbed response, a mock mode or server, and a test whose mock stands in for the part that changed. Such tests can sit beside real evidence, labelled as mocked.
+- **Both:** the look may use mock data; the behaviour still needs its own real run.
+
+**Never evidence**, for any change: a screen drawn or staged outside the app, an edited image, or output typed from what should happen.
+
+**A gap is reported, never filled.** When the real thing can't run or can't be captured (no credentials, a service out of reach, no browser), write `Not captured: <what> (<reason>)` where the evidence would go, add the real evidence you do have, and give the user the steps to capture the rest. In a project with the `evidence` check, that line does not pass for a screenshot.
+
+Keep secrets and real customer data out. Open every image and read every output before you use it.
+
+## The right kind
+
+Start from what the PR claims, then pick what would prove it to a reviewer who doubts it.
+
+| Change | Evidence |
 | --- | --- |
-| `.github/evidence/config.json` | [`templates/evidence/config.json`](templates/evidence/config.json), filled for the project |
-| `.github/evidence/check_evidence.py` | [`templates/evidence/`](templates/evidence/), unchanged |
-| `.github/evidence/publish_evidence.py`, `evidence_block.py` | the same folder, unchanged; `r2` store only |
-| `.github/workflows/pr-evidence.yml` | [`templates/workflows/`](templates/workflows/), unchanged |
-| `.github/workflows/evidence-block.yml` | the same folder, unchanged; `r2` store only |
-| `.github/pull_request_template.md` | [`templates/pull_request_template.md`](templates/pull_request_template.md), merged into an existing template |
-| A "Pull requests" section in the agent instructions | [`templates/agents-section.md`](templates/agents-section.md), filled for the project |
-| The project's capture command | Built in the project's own stack, per [capture](references/capture.md) |
+| Visual | Screenshots of the running app, before and after for an existing screen; a recording for an animation. Mock data is fine |
+| User flow or screen behaviour | A recording or screenshots of each step in the running app, on real responses |
+| API or backend | The real request and full response; for a write, also the stored result read back |
+| Integration, webhook or background job | A real call or event through the changed path, and its effect on the receiving side |
+| Bug fix | A test that reproduces the bug, failing before the fix and passing after; for a bug seen on a screen, also the screen before and after |
+| Data migration | The migration run on a development database, with the affected rows or schema before and after |
+| Performance | The same measurement before and after, on the same machine and data, over several runs |
+| CLI, library, config, refactor | The command, or a short script that calls the changed code, and its output; for a refactor, the same output before and after |
+| Docs only | None |
 
-The scripts are standard-library Python, so they run on any GitHub runner and any development machine, whatever the project's stack. They live in the project, so an agent there needs nothing but the repository.
+A PR of several types carries the evidence of each. When no row fits, run the changed path the way its user or caller would, and show what happened. A passing build, lint or type check shows that the code compiles, not that the change works.
 
-## Setup
+[Capture](references/capture.md) says how, for each surface.
 
-Work on a new branch. Run the steps in order; each ends on its completion criterion. A project that already has `.github/evidence/config.json` was set up before: keep its config unless the user wants changes, and replace each installed script and workflow with the template, showing the difference first. A project with an earlier evidence gate or block workflow of its own gets this one in its place: carry its rules and store settings into the config, keep its capture command, and remove the old gate files so one check judges each PR.
+## Collecting evidence for a PR
 
-1. **Survey the project.** Read the remote (`<owner>/<repo>`), the default branch, the stack, the test layout, the existing PR template, CI workflows, and the agent instruction files (`AGENTS.md`, `CLAUDE.md`). List each **surface** a reviewer would want to see: a web UI, a mobile or desktop app, an HTTP API, a CLI, a library. For each surface with a screen, find how to start it locally, sign in with development credentials, and load demo data.
-   Done when you hold a table of surfaces with their source paths and capture route, the test file globs, and the start, sign-in and seed commands, each taken from a file you read.
+Look for `.github/evidence/config.json` first.
 
-2. **Write the config.** Fill `.github/evidence/config.json` from the template:
-   - `rules.visual`: globs for the files whose change shows on screen (components, styles, pages, assets, storyboards). `*` also crosses folders. Empty when the project has no screen.
-   - `rules.tests`: keep the defaults, which cover common layouts across stacks; add a glob when the project's tests live elsewhere.
-   - `rules.exempt`: keep the defaults unless the project has other non-code paths.
-   - `store`: `r2` when any surface has a screen, otherwise `none` (drop the `r2` block).
-   - `r2`: ask the user for the bucket and public URL, proposing the ones their other projects use; one bucket serves every project. `keyPrefix` is `<owner>/<repo>`. Never write a credential value: the file holds variable names only.
+**Present: the project was set up.** Follow the "Pull requests" section of its agent instructions, which names its capture command, how screenshots reach the PR, and its check. The two sections above still apply.
 
-   Done when every `rules.visual` glob matches at least one tracked file, and the `rules.tests` globs together match every test file the survey found. This prints each glob's match count, then how many files the test globs match together, to compare with the survey:
-   ```bash
-   git ls-files | python3 -c "import sys,fnmatch,json; r=json.load(open('.github/evidence/config.json'))['rules']; f=sys.stdin.read().split(); m=lambda x,gs: any(fnmatch.fnmatchcase(x,g) for g in gs); [print(sum(fnmatch.fnmatchcase(x,g) for x in f), k, g) for k in ('visual','tests') for g in r[k]]; print('tests:', sum(m(x,r['tests']) for x in f), 'files matched')"
-   ```
+**Absent: the repository stays as it is.** This is the usual case for a company repository, with the skill installed on the user's machine.
 
-3. **Install the gate.** Copy the scripts and workflows from the table above. Add the template's Evidence section, with its marker lines, to an existing PR template and keep its other sections; otherwise copy the template.
-   Done when the local mode of the check fails on the untouched template and passes on a description with the evidence a visual change needs. Show both outputs:
-   ```bash
-   python3 .github/evidence/check_evidence.py --body .github/pull_request_template.md --files <a visual path>
-   python3 .github/evidence/check_evidence.py --body <sample with an image> --files <a visual path>
-   ```
+- **Commit nothing for the evidence.** Captures, throwaway scripts, configs and tools you install go in a temporary folder outside the repository. Check that `git status` reads the same after as before. A bug fix without a reproducing test gets one there too; show its output and tell the user, who decides whether it joins the PR.
+- **Use the project's own PR template and conventions.** Put the evidence in the section it has for this (testing, screenshots, how it was verified), or in a `## Evidence` section when there is none.
+- **Screenshots go only where the PR's own readers can see them.**
+  - GitHub has no API to upload an image into a PR. Mark its place in the description `Screenshot to attach: <file name>`, and give the user each file's path to drag in.
+  - GitLab has one. When the prompt has you open or edit the MR, run `glab api --method POST projects/:id/uploads --form "file=@<path>"` in the repository and put the `markdown` it returns in the description. In a private project, only people who can view the project can open the image, unless a maintainer turned that off. Without a signed-in `glab`, mark the place as for GitHub.
+  - An image host or a bucket such as R2 serves files to anyone with the URL, so upload to one only when the user names it for this PR.
+- **Keep the rest of an existing description** when you edit it. In a Claude cloud session, hand the user the section to paste when the description already holds images: that session's GitHub access turns image lines into broken text.
 
-4. **Build the capture.** For each surface with a screen, give the project one command that starts what it needs, signs in, loads demo data and writes a screenshot, following [capture](references/capture.md). Reuse what the project already has (an e2e suite, a screenshot script) before adding anything.
-   Done when you ran it from a clean start, opened the image, and saw the intended screen with demo content: not a sign-in page, an error, or an empty state.
-
-5. **Prove the store** (`r2` only). Run `python3 .github/evidence/publish_evidence.py --check`. With every variable present, commit, publish one capture, fetch it back, and preview the block locally. Fetch with `curl`: Cloudflare can refuse Python's default user agent with a 403 that says nothing about the object.
-   ```bash
-   python3 .github/evidence/publish_evidence.py <capture>.png > published.json
-   curl -s -o fetched.png -w '%{http_code}\n' "$(python3 -c "import json; print(json.load(open('published.json'))['files'][0]['url'])")" && cmp fetched.png <capture>.png
-   python3 .github/evidence/evidence_block.py --body .github/pull_request_template.md published.json
-   ```
-   Done when the URL returns HTTP 200 with the bytes of the local file and the preview places the image between the markers. When a variable is missing or the upload is refused, record each [store step](references/store.md) still pending instead.
-
-6. **Write the agent instructions.** Add the filled [`agents-section.md`](templates/agents-section.md) to `AGENTS.md`, or to `CLAUDE.md` when that is the only file; with neither, create `AGENTS.md` and a `CLAUDE.md` that holds `@AGENTS.md`. Fill the Capture part with the command from step 4. For the `none` store, drop "Publish screenshots".
-   Done when no `{{` placeholder is left in the section (`<...>` ones stay: an agent fills them per PR).
-
-7. **Open the setup PR**, with its own Evidence section: the outputs from steps 3 to 5. It is the policy's first use, though neither workflow runs on it: both run from the default branch. Report what the user must still do, each marked done or pending:
-   - Require the check. A repository admin adds `evidence` as a required status check for the default branch; with the user's go-ahead, run:
-     ```bash
-     gh api -X POST repos/<owner>/<repo>/rulesets --input - <<'EOF'
-     {"name": "Require PR evidence", "target": "branch", "enforcement": "active",
-      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
-      "rules": [{"type": "required_status_checks", "parameters": {"strict_required_status_checks_policy": false,
-        "required_status_checks": [{"context": "evidence"}]}}]}
-     EOF
-     ```
-   - The [store steps](references/store.md) still pending.
-   - The first PR after the merge is the first real run of the `evidence` check and of the "Evidence block" workflow; watch it.
-
-   Done when the PR is open and the list is reported.
+Done when each type of change in the diff has evidence that passes the four tests, or its `Not captured` line, and the user knows what is left for them: files to attach, and gaps.

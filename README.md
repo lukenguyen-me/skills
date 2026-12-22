@@ -198,21 +198,39 @@ claude /skill:pr-summary
 
 ### pr-evidence
 
-Set up a project so every pull request must show its change working before it
-is ready for review: screenshots for visual changes, real responses for APIs,
-and a reproducing test for bug fixes. A required `evidence` check enforces it
-from the default branch, so an agent can't forget it or loosen it from its own
-PR. The policy is the same in every project; setup works out what counts as a
-visual change and builds a capture command in the project's own stack.
-Screenshots go to a Cloudflare R2 bucket, and a workflow writes them into the
-PR. The scripts it installs are standard-library Python.
+Prove that a pull or merge request works, with real evidence that fits the type
+of change: screenshots of the running app for a visual change, the real request
+and response for an API, both sides of a call for an integration, a reproducing
+test for a bug fix. Mock data is fine when the change is only visual, and not
+accepted for a functional change. Staged screens and made-up output are never
+evidence. What can't be captured is reported as a gap, never filled in.
+
+Your prompt decides what the skill does:
+
+| You type | It does |
+| --- | --- |
+| `/pr-evidence` | Asks what you want to do. There is no default action |
+| `/pr-evidence set up` | Sets up the project so a required `evidence` check blocks any PR without evidence |
+| `/pr-evidence create the PR with evidence`, or any other request | What you asked, and nothing more |
+
+Install it globally to use it in a repository you don't want to change, such as
+your company's. There it commits nothing and follows the repository's own PR
+template. On GitHub it gives you the screenshots to drag into the PR; on GitLab
+it can attach them to the merge request with a signed-in `glab`.
+Nothing blocks a PR without evidence in a project that was not set up.
+
+Setup works out what counts as a visual change and builds a capture command in
+the project's own stack. The check runs from the default branch, so an agent
+can't loosen it from its own PR. Setup asks where screenshots go: you attach them
+to the PR by hand, which needs no service, or the agent uploads them to your own
+Cloudflare R2 bucket and a workflow writes them into the PR. The scripts it
+installs are standard-library Python.
 
 ```sh
-npx skills add lukenguyen-me/skills --skill pr-evidence
+npx skills add lukenguyen-me/skills --skill pr-evidence --global
 ```
 
-Invoke `$pr-evidence` in Codex or `/pr-evidence` in Claude Code from the project
-to set up. See [the skill](skills/pr-evidence/SKILL.md).
+Use `$pr-evidence` in Codex. See [the skill](skills/pr-evidence/SKILL.md).
 
 ### write-to-human
 

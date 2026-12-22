@@ -1,5 +1,5 @@
 {
-  "store": "r2",
+  "store": "<none or r2>",
   "r2": {
     "bucket": "pr-evidence",
     "publicUrl": "https://evidence.example.com",

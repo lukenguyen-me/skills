@@ -1,6 +1,6 @@
 # The R2 store
 
-Where screenshots go, for a project whose config sets `store: r2`. GitHub has no API to upload images into a PR, so files go to a Cloudflare R2 bucket with a public domain, and the "Evidence block" workflow writes them into the PR. One bucket serves every project: `keyPrefix` (`<owner>/<repo>`) keeps them apart.
+For a project whose user chose `store: r2`. Files go to a Cloudflare R2 bucket with a public domain, and the "Evidence block" workflow writes them into the PR. One bucket can serve several projects: `keyPrefix` (`<owner>/<repo>`) keeps them apart.
 
 Each step below is done once per bucket or once per environment. Report each as done or pending.
 

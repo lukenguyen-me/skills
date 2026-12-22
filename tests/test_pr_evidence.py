@@ -372,12 +372,46 @@ class TemplateTests(unittest.TestCase):
         self.assertEqual(config['rules']['tests'], check_mod.DEFAULT_RULES['tests'])
         self.assertTrue(set(publish_mod.R2_DEFAULTS) <= set(config['r2']))
 
+    def test_a_screenshot_still_to_attach_does_not_pass(self):
+        body = '## Evidence\nCaptured at 8d41c2e\n\nScreenshot to attach: editor-after.png'
+        self.assertFalse(check(body, UI)['ok'])
+        attached = body.replace('Screenshot to attach: editor-after.png',
+                                '<img width="1280" alt="editor-after" src="https://github.com/user-attachments/assets/abc-123" />')
+        self.assertTrue(check(attached, UI)['ok'])
+
+    def test_setup_offers_both_stores_and_assumes_neither(self):
+        config = json.loads((EVIDENCE / 'config.json').read_text())
+        self.assertNotIn(config['store'], ('none', 'r2'))
+        section = (TEMPLATES / 'agents-section.md').read_text()
+        parts = re.split(r'^### ', section, flags=re.M)
+        by_hand = [p for p in parts if p.startswith('Screenshots {{KEEP FOR store none}}')]
+        r2 = [p for p in parts if p.startswith('Screenshots {{KEEP FOR store r2}}')]
+        self.assertEqual((len(by_hand), len(r2)), (1, 1))
+        rest = section.replace(r2[0], '')
+        self.assertNotIn('publish_evidence.py', rest)
+        self.assertNotIn('evidence-block', rest)
+
     def test_skill_links_resolve(self):
+        for doc in (SKILL / 'SKILL.md', *sorted((SKILL / 'references').glob('*.md'))):
+            for link, anchor in re.findall(r'\]\(([^)#]*)(?:#([^)]*))?\)', doc.read_text()):
+                if link.startswith('http'):
+                    continue
+                target = doc.parent / link if link else doc
+                self.assertTrue(target.exists(), f'{doc.name}: {link}')
+                if anchor:
+                    headings = re.findall(r'^#+ (.+)$', target.read_text(), re.M)
+                    self.assertIn(anchor, [h.lower().replace(' ', '-') for h in headings], doc.name)
+
+    def test_the_prompt_decides_and_setup_is_one_branch(self):
         text = (SKILL / 'SKILL.md').read_text()
-        for link in re.findall(r'\]\(([^)#]+)(?:#[^)]*)?\)', text):
-            if not link.startswith('http'):
-                self.assertTrue((SKILL / link).exists(), link)
         self.assertRegex(text, r'^---\nname: pr-evidence\n')
+        self.assertIn('disable-model-invocation: true', text)
+        self.assertIn('references/setup.md', text)
+        self.assertNotIn('templates/', text)
+        setup = (SKILL / 'references/setup.md').read_text()
+        for template in TEMPLATES.rglob('*'):
+            if template.is_file() and '__pycache__' not in template.parts:
+                self.assertIn(template.name, setup)
 
 
 if __name__ == '__main__':
